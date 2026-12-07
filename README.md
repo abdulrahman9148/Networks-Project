@@ -1,3 +1,12 @@
+# Networks-Project
+
+## How to Run
+1. Install dependencies: `pip install -r requirements.txt`
+2. Start the server: `python run.py`
+3. Open the app on a phone: `http://<laptop-ip>:8000`
+4. Open the metrics dashboard: `http://<laptop-ip>:8000/dashboard`
+
+
 ## Message format (Person B)
 
 Every message in both protocols is one JSON object. Code: `server/message_format.py`.
