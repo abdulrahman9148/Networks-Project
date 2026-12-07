@@ -67,4 +67,5 @@ def parse(raw):
             if not isinstance(data[field], kind) or (kind is str and not data[field]):
                 return None, make_error(ERR_BAD_FIELD_VALUE, f"Bad value for: {field}.", data.get("id"))
         if len(data["body"]) > MAX_BODY_CHARS:
-            return None, make_error(ERR_TOO_LARGE, "Message body is too
+                        return None, make_error(ERR_TOO_LARGE, "Message body is too long.", data["id"])
+    return data, None
