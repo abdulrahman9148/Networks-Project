@@ -23,11 +23,9 @@ MAX_BODY_CHARS = 4000
 MSG_FIELDS = {
     "type": str,
     "id": str,
-    "conversation": str,
-    "sender": str,
-    "timestamp": (int, float),
+    "to": str,
     "body": str,
-    "encrypted": bool,
+    "enc": bool,
 }
 
 
@@ -35,15 +33,13 @@ def new_id():
     return uuid.uuid4().hex
 
 
-def make_msg(sender, conversation, body, encrypted=False):
+def make_msg(to, body, encrypted=False):
     return {
         "type": MSG,
         "id": new_id(),
-        "conversation": conversation,
-        "sender": sender,
-        "timestamp": time.time(),
+        "to": to,
         "body": body,
-        "encrypted": encrypted,
+        "enc": encrypted,
     }
 
 
