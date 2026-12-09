@@ -1,1 +1,92 @@
-<!-- Mobile-friendly chat page -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3156c9">
+  <title>Fake WhatsApp</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Secure messaging</p>
+        <h1>Fake WhatsApp</h1>
+      </div>
+      <p id="connection-status" class="status">Offline</p>
+    </header>
+
+    <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-title">
+      <h2 id="auth-title">Welcome</h2>
+      <form id="auth-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" maxlength="32" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="4" required>
+
+        <label for="protocol">Transport protocol</label>
+        <select id="protocol">
+          <option value="ws">WebSocket</option>
+          <option value="http">HTTP + Server-Sent Events</option>
+        </select>
+
+        <div class="button-row">
+          <button id="login-button" class="primary-button" type="submit">Sign in</button>
+          <button id="register-button" class="secondary-button" type="button">Create account</button>
+        </div>
+      </form>
+      <p id="auth-notice" class="notice" hidden></p>
+    </section>
+
+    <section id="chat-layout" class="chat-layout" hidden>
+      <aside class="panel contacts-panel" aria-labelledby="contacts-title">
+        <div class="contacts-heading">
+          <h2 id="contacts-title">Contacts</h2>
+          <button id="refresh-users" class="icon-button" type="button" aria-label="Refresh contacts" title="Refresh contacts">&#8635;</button>
+        </div>
+        <p id="signed-in-as" class="signed-in-as"></p>
+        <ul id="contacts-list" class="contacts-list"></ul>
+        <button id="logout-button" class="secondary-button logout-button" type="button">Sign out</button>
+      </aside>
+
+      <section class="panel conversation-panel" aria-label="Conversation">
+        <div id="empty-state" class="empty-state">
+          <h2>Select a contact</h2>
+          <p>Choose someone from the contacts list to start chatting.</p>
+        </div>
+
+        <div id="active-chat" class="active-chat" hidden>
+          <header class="conversation-heading">
+            <div>
+              <p class="eyebrow">Conversation</p>
+              <h2 id="conversation-name"></h2>
+            </div>
+            <span id="encryption-status" class="encryption-status">Unencrypted</span>
+          </header>
+          <div id="offline-banner" class="offline-banner" hidden>Disconnected. New messages will be delivered when you reconnect.</div>
+          <ul id="messages" class="messages" aria-live="polite"></ul>
+          <form id="composer" class="composer">
+            <label class="encryption-toggle">
+              <input id="encrypt-toggle" type="checkbox" checked>
+              Encrypt messages
+            </label>
+            <label class="field-label" for="encryption-passphrase">Shared encryption passphrase</label>
+            <input id="encryption-passphrase" type="password" minlength="8" autocomplete="off"
+                   placeholder="At least 8 characters">
+            <div class="composer-row">
+              <label class="sr-only" for="message-input">Message</label>
+              <textarea id="message-input" rows="1" maxlength="4000" placeholder="Write a message..." required></textarea>
+              <button id="send-button" class="primary-button" type="submit">Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/crypto.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
