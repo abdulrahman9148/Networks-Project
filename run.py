@@ -12,7 +12,7 @@ from server.protocols.sse_adapter import sse_handler, post_handler
 
 async def main():
     storage = Storage(os.environ.get("CHAT_DB", "chat.db"))
-    hub = Hub(storage, ping_timeout=8.0, allow_guest=True)
+    hub = Hub(storage, ping_timeout=60.0, allow_guest=True)
     metrics = Metrics()
     
     hub.add_listener(metrics.record_event)
@@ -20,14 +20,27 @@ async def main():
     app = web.Application()
     app['hub'] = hub
     
+    # Setup all your backend routes first
     setup_api(app, storage)
     setup_metrics(app, metrics)
-    
     app.router.add_get('/ws', ws_handler)
     app.router.add_get('/events', sse_handler)
     app.router.add_post('/send', post_handler)
     
-    app.router.add_static('/', path='client/', name='client')
+    # Serve the main HTML file
+    async def index_handler(request):
+        return web.FileResponse('./client/index.html')
+    app.router.add_get('/', index_handler)
+
+    # Serve the other client files (app.js, style.css, crypto.js)
+    async def static_handler(request):
+        filename = request.match_info['filename']
+        filepath = os.path.join('client', filename)
+        if os.path.exists(filepath) and os.path.isfile(filepath):
+            return web.FileResponse(filepath)
+        raise web.HTTPNotFound()
+        
+    app.router.add_get('/{filename}', static_handler)
 
     hub.start()
     
