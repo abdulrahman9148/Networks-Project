@@ -1,0 +1,1 @@
+Setting up the firewall permissions on each host's device cannot be done via code, so we need to configure it manually before starting.

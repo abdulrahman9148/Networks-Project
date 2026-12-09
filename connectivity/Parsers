@@ -1,0 +1,4 @@
+A parser's job is to take command-line arguments and turn them into usable variables.
+The normal format a parser recieves from a command-line argument being run is in the form of [str, str, str], where each string is a word in the terminal aside from the initial python call.
+Ex: (python perf/qr_helper.py --ip 192.168.1.50 --port 9000 --path /chat) --> (["perf/qr_helper.py", "--ip", "192.168.1.50", "--port", "9000", "--path", "/chat"])
+An optional flag is one that starts with --. Ex: --ip
