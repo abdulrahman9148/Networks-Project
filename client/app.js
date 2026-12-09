@@ -383,6 +383,8 @@
   }
 
   function handleSocketMessage(message) {
+    console.log("DEBUG - Received from server:", message); // <--- ADDED DEBUG LOG
+    
     if (message.type === "welcome") {
       elements.offlineBanner.hidden = true;
       return;
@@ -513,9 +515,12 @@
     }
 
     if (!state.socket || state.socket.readyState !== WebSocket.OPEN) {
+      console.log("DEBUG - Cannot send. Socket state:", state.socket ? state.socket.readyState : "null"); // <--- ADDED DEBUG LOG
       elements.offlineBanner.hidden = false;
       return;
     }
+    
+    console.log("DEBUG - Sending to server:", envelope); // <--- ADDED DEBUG LOG
     state.socket.send(JSON.stringify(envelope));
   }
 
