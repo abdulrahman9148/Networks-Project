@@ -30,7 +30,7 @@ const ChatCrypto = (() => {
     return crypto.subtle.deriveKey(
       {
         name: "PBKDF2",
-        salt: encoder.encode(`campus-chat:${[...users].sort().join(":")}`),
+        salt: encoder.encode(`secure-messenger:${[...users].sort().join(":")}`),
         iterations: 100000,
         hash: "SHA-256"
       },
