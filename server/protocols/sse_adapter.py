@@ -57,11 +57,15 @@ async def sse_handler(request):
             msg = await queue.get()
             if msg is None:
                 break
-            if msg == "KEEP_ALIVE":
-                await response.write(b": keep-alive\n\n")
-            else:
-                data = f"data: {json.dumps(msg)}\n\n"
-                await response.write(data.encode('utf-8'))
+            try:
+                if msg == "KEEP_ALIVE":
+                    await response.write(b": keep-alive\n\n")
+                else:
+                    data = f"data: {json.dumps(msg)}\n\n"
+                    await response.write(data.encode('utf-8'))
+            except (ConnectionResetError, RuntimeError):
+                # Client closed the tab, stop trying to write to them
+                break
     except asyncio.CancelledError:
         pass
     finally:
