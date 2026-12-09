@@ -23,10 +23,6 @@ class PostConnection:
         pass
 
 async def sse_handler(request):
-    user = request.query.get('user')
-    if not user:
-        return web.Response(status=400, text="Missing user")
-
     hub = request.app['hub']
     queue = asyncio.Queue()
 
@@ -48,24 +44,35 @@ async def sse_handler(request):
         await queue.put(None)
 
     conn = hub.open(send_fn, close_fn, protocol="sse")
-    conn.user = user
-    
-    if not hasattr(hub, 'online'):
-        hub.online = {}
-    if user not in hub.online:
-        hub.online[user] = set()
-    hub.online[user].add(conn)
+
+    user = request.query.get('user')
+    if user:
+        await hub.handle(conn, {"type": "hello", "user": user, "last_seen": {}})
+
+    async def keep_alive():
+        while True:
+            await asyncio.sleep(15)
+            await queue.put("KEEP_ALIVE")
+
+    keep_alive_task = asyncio.create_task(keep_alive())
 
     try:
         while True:
             msg = await queue.get()
             if msg is None:
                 break
-            data = f"data: {json.dumps(msg)}\n\n"
-            await response.write(data.encode('utf-8'))
+            try:
+                if msg == "KEEP_ALIVE":
+                    await response.write(b": keep-alive\n\n")
+                else:
+                    data = f"data: {json.dumps(msg)}\n\n"
+                    await response.write(data.encode('utf-8'))
+            except (ConnectionResetError, RuntimeError):
+                break
     except asyncio.CancelledError:
         pass
     finally:
+        keep_alive_task.cancel()
         hub.disconnect(conn, "sse_closed")
 
     return response
@@ -81,18 +88,10 @@ async def post_handler(request):
         return web.json_response(error, status=400)
 
     hub = request.app['hub']
-    conn = PostConnection(user, protocol="http")
-    
+    conn = PostConnection(user=user, protocol="http")
+
     await hub.handle(conn, envelope)
 
     if conn.reply:
         return web.json_response(conn.reply)
     return web.json_response({"status": "ok"})
-
-def create_app(hub_instance=None):
-    app = web.Application()
-    if hub_instance:
-        app['hub'] = hub_instance
-    app.router.add_get("/events", sse_handler)
-    app.router.add_post("/send", post_handler)
-    return app

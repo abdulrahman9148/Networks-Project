@@ -3,7 +3,7 @@ import logging
 import time
 from collections import defaultdict
 
-from ..storage.db import USERNAME_RE, dm_id
+from .db import USERNAME_RE, dm_id
 from .connection import Connection
 
 log = logging.getLogger("chat.hub")
