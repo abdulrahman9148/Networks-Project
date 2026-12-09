@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3156c9">
-  <title>Fake Whatsapp</title>
+  <title>Fake WhatsApp</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">Secure messaging</p>
-        <h1>Fake Whatsapp</h1>
+        <h1>Fake WhatsApp</h1>
       </div>
       <p id="connection-status" class="status">Offline</p>
     </header>
@@ -25,6 +25,12 @@
 
         <label for="password">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" minlength="4" required>
+
+        <label for="protocol">Transport protocol</label>
+        <select id="protocol">
+          <option value="ws">WebSocket</option>
+          <option value="http">HTTP + Server-Sent Events</option>
+        </select>
 
         <div class="button-row">
           <button id="login-button" class="primary-button" type="submit">Sign in</button>
@@ -66,6 +72,9 @@
               <input id="encrypt-toggle" type="checkbox" checked>
               Encrypt messages
             </label>
+            <label class="field-label" for="encryption-passphrase">Shared encryption passphrase</label>
+            <input id="encryption-passphrase" type="password" minlength="8" autocomplete="off"
+                   placeholder="At least 8 characters">
             <div class="composer-row">
               <label class="sr-only" for="message-input">Message</label>
               <textarea id="message-input" rows="1" maxlength="4000" placeholder="Write a message..." required></textarea>
@@ -81,4 +90,3 @@
   <script src="/app.js"></script>
 </body>
 </html>
-
