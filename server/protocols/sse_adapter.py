@@ -7,8 +7,8 @@ from server import message_format as mf
 log = logging.getLogger("sse_adapter")
 
 class PostConnection:
-    def __init__(self, user, protocol="http"):
-        self.user = user
+    def __init__(self, protocol="http"):
+        self.user = None
         self.protocol = protocol
         self.closed = False
         self.reply = None
@@ -23,10 +23,6 @@ class PostConnection:
         pass
 
 async def sse_handler(request):
-    user = request.query.get('user')
-    if not user:
-        return web.Response(status=400, text="Missing user")
-
     hub = request.app['hub']
     queue = asyncio.Queue()
 
@@ -48,13 +44,6 @@ async def sse_handler(request):
         await queue.put(None)
 
     conn = hub.open(send_fn, close_fn, protocol="sse")
-    conn.user = user
-    
-    if not hasattr(hub, 'online'):
-        hub.online = {}
-    if user not in hub.online:
-        hub.online[user] = set()
-    hub.online[user].add(conn)
 
     try:
         while True:
@@ -71,28 +60,16 @@ async def sse_handler(request):
     return response
 
 async def post_handler(request):
-    user = request.query.get('user')
-    if not user:
-        return web.json_response({"error": "Missing user"}, status=400)
-
     body = await request.text()
     envelope, error = mf.parse(body)
     if error:
         return web.json_response(error, status=400)
 
     hub = request.app['hub']
-    conn = PostConnection(user, protocol="http")
+    conn = PostConnection(protocol="http")
     
     await hub.handle(conn, envelope)
 
     if conn.reply:
         return web.json_response(conn.reply)
     return web.json_response({"status": "ok"})
-
-def create_app(hub_instance=None):
-    app = web.Application()
-    if hub_instance:
-        app['hub'] = hub_instance
-    app.router.add_get("/events", sse_handler)
-    app.router.add_post("/send", post_handler)
-    return app
