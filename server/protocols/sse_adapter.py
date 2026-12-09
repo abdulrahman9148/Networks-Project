@@ -45,16 +45,27 @@ async def sse_handler(request):
 
     conn = hub.open(send_fn, close_fn, protocol="sse")
 
+    async def keep_alive():
+        while True:
+            await asyncio.sleep(15)
+            await queue.put("KEEP_ALIVE")
+
+    keep_alive_task = asyncio.create_task(keep_alive())
+
     try:
         while True:
             msg = await queue.get()
             if msg is None:
                 break
-            data = f"data: {json.dumps(msg)}\n\n"
-            await response.write(data.encode('utf-8'))
+            if msg == "KEEP_ALIVE":
+                await response.write(b": keep-alive\n\n")
+            else:
+                data = f"data: {json.dumps(msg)}\n\n"
+                await response.write(data.encode('utf-8'))
     except asyncio.CancelledError:
         pass
     finally:
+        keep_alive_task.cancel()
         hub.disconnect(conn, "sse_closed")
 
     return response
