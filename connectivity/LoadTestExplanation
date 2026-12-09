@@ -1,0 +1,41 @@
+This script is a concurrent WebSocket load tester.
+It opens multiple simultaneous WebSocket connections ("bots") to a server, sends JSON messages in a loop,
+waits for replies, records counters and errors, and outputs a summary report as JSON (and optionally saves it to a file).
+
+
+Libraries:
+argparse: Parses command-line flags and options (like --host or --bots) when you run the script from a terminal.
+
+asyncio: Runs concurrent tasks on a single thread using cooperative multitasking (async/await)—ideal for many network connections waiting on I/O.
+
+json: Converts Python dictionaries into JSON strings (json.dumps) for printing or saving to disk.
+
+time: Measures elapsed real time (time.perf_counter()) to calculate throughput (messages per second).
+
+from dataclasses import dataclass, field: 
+    Generates boilerplate code (__init__, __repr__, etc.) for classes that mainly hold data. 
+    field(default_factory=...) safely creates a fresh mutable object (like a list) per instance instead of sharing one list across all instances.
+
+from pathlib import Path: Provides an object-oriented way to manipulate file and folder paths across operating systems.
+
+import aiohttp: A third-party asynchronous HTTP and WebSocket client/server library built on top of asyncio.
+
+
+What is a class?
+
+A normal class (a standard class defined with the class keyword without @dataclass),
+ is Python's main blueprint for creating objects that combine state (data/attributes) and behavior (methods/functions).
+
+
+What is a dataclass?
+
+A dataclass is a class designed primarily to store data rather than complex behavior. Introduced in Python 3.7 (dataclasses module), 
+it automatically generates common boilerplate methods—such as __init__, __repr__, and __eq__—from typed field definitions.
+@dataclass is the decorator you place above a class definition to turn a regular class into a dataclass.
+
+
+What is the aiohttp.ClientSession variable type?
+
+An asynchronous HTTP/WebSocket client manager: It represents an active session for making async network requests using Python's asyncio.
+A connection pool and state container: Rather than opening and tearing down a brand-new TCP connection or creating fresh state for every single request, a ClientSession reuses underlying connections, manages cookies/headers/timeouts, and coordinates WebSocket connections (session.ws_connect(...)).
+A context manager: In run_load_test, it is created with async with aiohttp.ClientSession(...) as session: so aiohttp automatically cleans up open connections and background resources when the block exits.
