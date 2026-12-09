@@ -2,8 +2,8 @@ import asyncio
 import os
 import tempfile
 
-from server.core.hub import Hub
-from server.storage.db import Storage, dm_id
+from server.hub import Hub
+from server.db import Storage, dm_id
 
 
 class FakeClient:

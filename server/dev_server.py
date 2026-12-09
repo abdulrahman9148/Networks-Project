@@ -17,9 +17,9 @@ import socket
 
 from aiohttp import WSMsgType, web
 
-from .core.api import setup_api
-from .core.hub import Hub
-from .storage.db import Storage
+from .api import setup_api
+from .hub import Hub
+from .db import Storage
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 
