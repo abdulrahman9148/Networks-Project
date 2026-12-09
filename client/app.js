@@ -555,6 +555,7 @@
   elements.encryptToggle.addEventListener("change", () => {
     elements.encryptionStatus.textContent = elements.encryptToggle.checked ? "Encrypted" : "Unencrypted";
     elements.encryptionStatus.classList.toggle("is-encrypted", elements.encryptToggle.checked);
+    elements.offlineBanner.hidden = true;
   });
   elements.messageInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
