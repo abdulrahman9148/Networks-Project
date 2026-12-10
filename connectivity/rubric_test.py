@@ -41,10 +41,9 @@ async def _reader_loop(ws, conn_id, seen_per_conn, seen_global, events, stop_eve
     try:
         while not stop_event.is_set():
             msg = await ws.receive(timeout=0.5)
-             if msg.type == aiohttp.WSMsgType.TEXT:
+            if msg.type == aiohttp.WSMsgType.TEXT:
                 try:
                     data = json.loads(msg.data)
-                    # Only count actual chat messages, ignore ACKs and sync frames
                     if data.get("type") == "msg":
                         mid = _extract_msg_id(msg.data)
                         if mid:
@@ -80,7 +79,7 @@ async def test_delivery_and_duplicates(session, ws_url, clients, messages_per_cl
 
         for seq in range(messages_per_client):
             for i, (conn_id, ws, _) in enumerate(conns):
-                target = f"c-{(i + 1) % clients}"  # Send to the next client
+                target = f"c-{(i + 1) % clients}"
                 mid = f"deliv-{i}-{seq}-{uuid.uuid4().hex[:8]}"
                 sent_ids.add(mid)
                 await ws.send_json({
