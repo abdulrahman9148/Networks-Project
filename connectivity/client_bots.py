@@ -19,7 +19,7 @@ async def run_ws_bot(session: aiohttp.ClientSession, ws_url: str, bot_id: int) -
         payload = {
             "type": "msg",
             "id": str(uuid.uuid4()),
-            "to": "bot-0", # Sending to themselves or a dummy user
+            "to": "bot-0", # Sending to themselves or a dummy user. Note that bot 0 would not be able to message itself since that is forbidden by the server.
             "body": "ping",
             "enc": False
         }

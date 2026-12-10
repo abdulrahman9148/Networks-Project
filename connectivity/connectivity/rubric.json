@@ -1,0 +1,47 @@
+{
+  "target": "ws://localhost:8000/ws",
+  "all_passed": true,
+  "elapsed_sec": 3.0085,
+  "checks": [
+    {
+      "name": "delivery_and_duplicates",
+      "passed": true,
+      "details": {
+        "sent_count": 40,
+        "unique_received_count": 40,
+        "missing_count": 0,
+        "missing_sample": [],
+        "duplicates": {
+          "global_dups": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "reconnect",
+      "passed": true,
+      "details": {
+        "post_reconnect_msg_received": true,
+        "sent_ids": [
+          "reconn-pre-9e918045",
+          "reconn-post-985f99bc"
+        ],
+        "received_ids": [
+          "reconn-post-985f99bc",
+          "reconn-pre-9e918045"
+        ],
+        "events": []
+      }
+    },
+    {
+      "name": "killed_client_resilience",
+      "passed": true,
+      "details": {
+        "survivor_sent_count": 40,
+        "survivor_received_count": 40,
+        "missing_after_kill": [],
+        "events": []
+      }
+    }
+  ]
+}

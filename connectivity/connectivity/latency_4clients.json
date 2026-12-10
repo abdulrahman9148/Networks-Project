@@ -1,0 +1,21 @@
+{
+  "target": "ws://localhost:8000/ws",
+  "config": {
+    "clients": 4,
+    "samples_per_client": 25,
+    "interval_sec": 0.1,
+    "connect_total_timeout_sec": 30.0,
+    "recv_timeout_sec": 5.0
+  },
+  "latency_ms": {
+    "samples_recorded": 100,
+    "error_count": 0,
+    "min_ms": 0.098,
+    "avg_ms": 0.699,
+    "p50_ms": 0.698,
+    "p95_ms": 1.058,
+    "p99_ms": 1.199,
+    "max_ms": 1.214,
+    "errors_sample": []
+  }
+}

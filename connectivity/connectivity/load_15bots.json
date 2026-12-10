@@ -1,0 +1,21 @@
+{
+  "target": "ws://localhost:8000/ws",
+  "config": {
+    "bots": 15,
+    "messages_per_bot": 10,
+    "interval_sec": 0.05,
+    "connect_total_timeout_sec": 30.0,
+    "recv_timeout_sec": 5.0
+  },
+  "results": {
+    "attempted_connections": 15,
+    "successful_connections": 15,
+    "messages_sent": 150,
+    "messages_received": 150,
+    "error_count": 0,
+    "errors_sample": [],
+    "elapsed_sec": 1.2194,
+    "sent_per_sec": 123.02,
+    "received_per_sec": 123.02
+  }
+}
