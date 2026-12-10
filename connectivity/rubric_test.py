@@ -41,7 +41,7 @@ async def _reader_loop(ws, conn_id, seen_per_conn, seen_global, events, stop_eve
     try:
         while not stop_event.is_set():
             msg = await ws.receive(timeout=0.5)
-                        if msg.type == aiohttp.WSMsgType.TEXT:
+             if msg.type == aiohttp.WSMsgType.TEXT:
                 try:
                     data = json.loads(msg.data)
                     # Only count actual chat messages, ignore ACKs and sync frames
