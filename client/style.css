@@ -506,6 +506,28 @@ a:focus-visible {
   border: 0;
 }
 
+/* QR CODE STYLES ADDED HERE */
+.qr-container {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.qr-container p {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.qr-container img {
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+/* END OF QR CODE STYLES */
+
 @media (max-width: 680px) {
   .app-shell {
     height: 100vh;
@@ -606,4 +628,3 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
-
