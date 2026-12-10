@@ -41,11 +41,17 @@ async def _reader_loop(ws, conn_id, seen_per_conn, seen_global, events, stop_eve
     try:
         while not stop_event.is_set():
             msg = await ws.receive(timeout=0.5)
-            if msg.type == aiohttp.WSMsgType.TEXT:
-                mid = _extract_msg_id(msg.data)
-                if mid:
-                    seen_per_conn[conn_id][mid] += 1
-                    seen_global[mid] += 1
+                        if msg.type == aiohttp.WSMsgType.TEXT:
+                try:
+                    data = json.loads(msg.data)
+                    # Only count actual chat messages, ignore ACKs and sync frames
+                    if data.get("type") == "msg":
+                        mid = _extract_msg_id(msg.data)
+                        if mid:
+                            seen_per_conn[conn_id][mid] += 1
+                            seen_global[mid] += 1
+                except json.JSONDecodeError:
+                    pass
             elif msg.type in (aiohttp.WSMsgType.CLOSED, aiohttp.WSMsgType.CLOSE, aiohttp.WSMsgType.ERROR):
                 events.append(f"{conn_id}: closed/error ({msg.type})")
                 break
