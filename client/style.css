@@ -534,6 +534,20 @@ a:focus-visible {
   border-radius: 12px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }
+
+.connect-url {
+  display: block;
+  margin-top: 12px;
+  color: var(--color-brand);
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.connect-url:hover {
+  text-decoration: underline;
+}
 /* Responsive layout adjustments for narrow screens. */
 @media (max-width: 680px) {
   .app-shell {
