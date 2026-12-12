@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <!-- Document metadata and the linked stylesheet loaded by the browser. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#3156c9">
@@ -9,6 +10,7 @@
 </head>
 <body>
   <main class="app-shell">
+    <!-- Application title and live connection indicator. -->
     <header class="topbar">
       <div>
         <p class="eyebrow">Secure messaging</p>
@@ -17,6 +19,7 @@
       <p id="connection-status" class="status">Offline</p>
     </header>
 
+    <!-- Login and registration form, plus the phone connection QR code. -->
     <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-title">
       <h2 id="auth-title">Welcome</h2>
       <form id="auth-form">
@@ -46,6 +49,7 @@
 
     </section>
 
+    <!-- Signed-in layout containing the contact sidebar and selected conversation. -->
     <section id="chat-layout" class="chat-layout" hidden>
       <aside class="panel contacts-panel" aria-labelledby="contacts-title">
         <div class="contacts-heading">
@@ -92,6 +96,7 @@
     </section>
   </main>
 
+  <!-- Crypto helpers are loaded before app.js so ChatCrypto is available at startup. -->
   <script src="/crypto.js"></script>
   <script src="/app.js"></script>
 </body>
