@@ -97,7 +97,8 @@
     </section>
   </main>
 
-  <!-- Crypto helpers are loaded before app.js so ChatCrypto is available at startup. -->
+  <!-- Load the local pure-JavaScript fallback before the Web Crypto wrapper and app. -->
+  <script src="/crypto-fallback.js"></script>
   <script src="/crypto.js"></script>
   <script src="/app.js"></script>
 </body>
