@@ -1,18 +1,22 @@
+// Encapsulates the browser-side message encryption helpers used by app.js.
 const ChatCrypto = (() => {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
+  // Convert encrypted binary bytes into Base64 text so they can be stored and sent as JSON strings.
   function toBase64(bytes) {
     let binary = "";
     for (const byte of bytes) binary += String.fromCharCode(byte);
     return btoa(binary);
   }
 
+  // Decode a Base64 string back into the bytes expected by the Web Crypto API.
   function fromBase64(value) {
     const binary = atob(value);
     return Uint8Array.from(binary, (character) => character.charCodeAt(0));
   }
 
+  // Derive a conversation-specific AES-GCM key from the shared passphrase and sorted participant names.
   async function keyFor(passphrase, users) {
     if (!globalThis.crypto || !crypto.subtle) {
       throw new Error("Encryption requires HTTPS or a secure browser context.");
@@ -41,6 +45,7 @@ const ChatCrypto = (() => {
     );
   }
 
+  // Encrypt plain text with a random IV and return a Base64 string containing both the IV and ciphertext.
   async function encrypt(text, passphrase, users) {
     const key = await keyFor(passphrase, users);
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -55,6 +60,7 @@ const ChatCrypto = (() => {
     return toBase64(packed);
   }
 
+  // Decrypt a packed Base64 ciphertext; return a visible placeholder when the passphrase or data is invalid.
   async function decrypt(encoded, passphrase, users) {
     try {
       const packed = fromBase64(encoded);
@@ -69,5 +75,6 @@ const ChatCrypto = (() => {
     }
   }
 
+  // Export the encrypt and decrypt operations as the public ChatCrypto API.
   return { encrypt, decrypt };
 })();
