@@ -1,10 +1,12 @@
 (() => {
+  // Storage keys keep authentication, transport, and pending-message state across page reloads.
   const TOKEN_KEY = "messagingToken";
   const USER_KEY = "messagingUser";
   const PROTOCOL_KEY = "messagingProtocol";
   const PENDING_KEY = "messagingPending";
   const ENCRYPTION_PASSPHRASE_KEY = "messagingEncryptionPassphrase";
 
+  // Cache DOM nodes once so UI updates do not repeatedly query the document.
   const elements = {
     authPanel: document.querySelector("#auth-panel"),
     authForm: document.querySelector("#auth-form"),
@@ -33,6 +35,7 @@
     sendButton: document.querySelector("#send-button")
   };
 
+  // Shared in-memory application state for authentication, connections, contacts, and messages.
   const state = {
     token: localStorage.getItem(TOKEN_KEY),
     username: localStorage.getItem(USER_KEY),
@@ -50,6 +53,7 @@
   };
 
   try {
+    // Pending messages are restored so an interrupted send can be retried after reload.
     state.pending = new Map(Object.entries(JSON.parse(localStorage.getItem(PENDING_KEY) || "{}")));
   } catch {
     state.pending = new Map();
@@ -57,21 +61,25 @@
   elements.encryptionPassphrase.value = sessionStorage.getItem(ENCRYPTION_PASSPHRASE_KEY) || "";
   elements.protocol.value = state.protocol;
 
+  // Show an authentication or form notice, with optional error styling.
   function showNotice(message, isError = false) {
     elements.authNotice.textContent = message;
     elements.authNotice.className = `notice${isError ? " notice-error" : ""}`;
     elements.authNotice.hidden = false;
   }
 
+  // Hide the authentication notice.
   function clearNotice() {
     elements.authNotice.hidden = true;
   }
 
+  // Update the connection label and its visual state.
   function setConnectionStatus(status, kind = "") {
     elements.connectionStatus.textContent = status;
     elements.connectionStatus.className = `status${kind ? ` status-${kind}` : ""}`;
   }
 
+  // Perform a JSON API request and attach the bearer token when the user is signed in.
   async function api(path, options = {}) {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
     if (state.token) headers.Authorization = `Bearer ${state.token}`;
@@ -81,6 +89,7 @@
     return data;
   }
 
+  // Submit a login or registration request, then enter the chat UI on success.
   async function authenticate(mode) {
     clearNotice();
     const username = elements.username.value.trim();
@@ -107,10 +116,12 @@
     }
   }
 
+  // Create the stable direct-message conversation ID shared by the two sorted usernames.
   function conversationId(peer) {
     return `dm:${[state.username, peer].sort().join(":")}`;
   }
 
+  // Switch from authentication to chat and start loading data and network connections.
   function enterChat() {
     elements.authPanel.hidden = true;
     elements.chatLayout.hidden = false;
@@ -120,6 +131,7 @@
     connect();
   }
 
+  // Clear local authentication state and close active network connections.
   function logout() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -136,6 +148,7 @@
     elements.password.value = "";
   }
 
+  // Fetch the registered-user list and rebuild the contacts UI.
   async function loadUsers() {
     try {
       state.users = await api("/api/users");
@@ -145,6 +158,7 @@
     }
   }
 
+  // Fetch existing conversations, update sequence cursors, and rebuild contacts.
   async function loadConversations() {
     try {
       const conversations = await api("/api/conversations");
@@ -156,6 +170,7 @@
     }
   }
 
+  // Route an API or connection error to the banner or the authentication notice.
   function showGlobalError(message) {
     if (elements.authPanel.hidden) {
       elements.offlineBanner.textContent = message;
@@ -165,6 +180,7 @@
     }
   }
 
+  // Merge users and prior conversation peers, exclude the current user, and render sorted contact buttons.
   function renderContacts() {
     const names = new Set([...state.users, ...state.contacts]);
     names.delete(state.username);
@@ -192,6 +208,7 @@
     }
   }
 
+  // Select a contact and load and display that direct-message conversation history.
   async function selectPeer(peer) {
     state.peer = peer;
     elements.emptyState.hidden = true;
@@ -213,6 +230,7 @@
     }
   }
 
+  // Rebuild the selected conversation, decrypting encrypted entries before display.
   async function renderMessages() {
     if (!state.peer) return;
     const conv = conversationId(state.peer);
@@ -233,6 +251,7 @@
     elements.messages.scrollTop = elements.messages.scrollHeight;
   }
 
+  // Create and append one incoming or outgoing message bubble with status and metadata.
   function appendMessage(message, body) {
     const outgoing = message.sender === state.username;
     const item = document.createElement("li");
@@ -272,6 +291,7 @@
     elements.messages.append(item);
   }
 
+  // Start the selected WebSocket or HTTP/SSE transport and configure its reconnect lifecycle.
   function connect() {
     if (!state.token) return;
     if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
@@ -320,6 +340,7 @@
     });
   }
 
+  // Schedule a bounded exponential-backoff reconnection attempt.
   function scheduleReconnect() {
     if (!state.token || state.reconnectTimer) return;
     const delay = Math.min(1000 * (2 ** state.reconnectAttempt), 15000);
@@ -330,6 +351,7 @@
     }, delay);
   }
 
+  // Poll conversation history for HTTP transport and feed newly sequenced records into the UI pipeline.
   async function syncHttpHistory() {
     try {
       const conversations = await api("/api/conversations");
@@ -351,6 +373,7 @@
     }
   }
 
+  // Open an SSE event stream for HTTP mode and synchronize history when it becomes available.
   function connectHttp() {
     if (state.eventSource) state.eventSource.close();
     const eventSource = new EventSource(
@@ -382,8 +405,8 @@
     };
   }
 
+  // Route server acknowledgements, message records, synchronized history, and errors to the application state.
   function handleSocketMessage(message) {
-    console.log("DEBUG - Received from server:", message); // <--- ADDED DEBUG LOG
     
     if (message.type === "welcome") {
       elements.offlineBanner.hidden = true;
@@ -444,6 +467,7 @@
     }
   }
 
+  // Validate and encrypt the composed text, queue it for delivery, and attempt transmission.
   async function sendMessage(event) {
     event.preventDefault();
     if (!state.peer) return;
@@ -479,10 +503,12 @@
     elements.messageInput.value = "";
   }
 
+  // Persist queued outgoing messages so delivery can resume after a reload.
   function savePending() {
     localStorage.setItem(PENDING_KEY, JSON.stringify(Object.fromEntries(state.pending)));
   }
 
+  // Build and transmit one pending message over the active WebSocket or HTTP connection.
   async function transmitPending(id) {
     const pending = state.pending.get(id);
     if (!pending) return;
@@ -515,29 +541,33 @@
     }
 
     if (!state.socket || state.socket.readyState !== WebSocket.OPEN) {
-      console.log("DEBUG - Cannot send. Socket state:", state.socket ? state.socket.readyState : "null"); // <--- ADDED DEBUG LOG
       elements.offlineBanner.hidden = false;
       return;
     }
     
-    console.log("DEBUG - Sending to server:", envelope); // <--- ADDED DEBUG LOG
     state.socket.send(JSON.stringify(envelope));
   }
 
+  // Retry every locally queued message after a transport reconnect.
   function flushPending() {
     for (const id of [...state.pending.keys()]) transmitPending(id);
   }
 
+  // Submit the login form and prevent the browser from performing a full-page reload.
   elements.authForm.addEventListener("submit", (event) => {
     event.preventDefault();
     authenticate("login");
   });
+  // Start registration when the Create account button is pressed.
   elements.registerButton.addEventListener("click", () => authenticate("register"));
+  // Refresh both registered users and existing conversations.
   elements.refreshUsers.addEventListener("click", () => {
     loadUsers();
     loadConversations();
   });
+  // Clear the active session when Sign out is pressed.
   elements.logoutButton.addEventListener("click", logout);
+  // Persist the selected transport and reconnect using that protocol.
   elements.protocol.addEventListener("change", () => {
     state.protocol = elements.protocol.value;
     localStorage.setItem(PROTOCOL_KEY, state.protocol);
@@ -547,16 +577,20 @@
     state.eventSource = null;
     connect();
   });
+  // Send the composer contents when the form is submitted.
   elements.composer.addEventListener("submit", sendMessage);
+  // Persist passphrase changes and immediately re-render encrypted message bodies.
   elements.encryptionPassphrase.addEventListener("input", () => {
     sessionStorage.setItem(ENCRYPTION_PASSPHRASE_KEY, elements.encryptionPassphrase.value);
     if (state.peer) renderMessages();
   });
+  // Update encryption status styling and clear stale connection warnings.
   elements.encryptToggle.addEventListener("change", () => {
     elements.encryptionStatus.textContent = elements.encryptToggle.checked ? "Encrypted" : "Unencrypted";
     elements.encryptionStatus.classList.toggle("is-encrypted", elements.encryptToggle.checked);
     elements.offlineBanner.hidden = true;
   });
+  // Submit with Enter while allowing Shift+Enter to insert a new line.
   elements.messageInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
