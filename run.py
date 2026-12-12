@@ -1,6 +1,7 @@
 import asyncio
 import os
 import socket
+import ssl
 from aiohttp import web
 
 from server.db import Storage
@@ -23,7 +24,18 @@ async def main():
             return "127.0.0.1"
 
     local_ip = get_local_ip()
-    local_url = f"http://{local_ip}:8000/"
+    tls_cert = os.environ.get("CHAT_TLS_CERT")
+    tls_key = os.environ.get("CHAT_TLS_KEY")
+    if bool(tls_cert) != bool(tls_key):
+        raise RuntimeError("Set both CHAT_TLS_CERT and CHAT_TLS_KEY to enable HTTPS.")
+
+    ssl_context = None
+    if tls_cert and tls_key:
+        ssl_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ssl_context.load_cert_chain(tls_cert, tls_key)
+
+    scheme = "https" if ssl_context else "http"
+    local_url = f"{scheme}://{local_ip}:8000/"
 
     # Generate the QR image for this server's LAN address whenever the app starts.
     try:
@@ -60,7 +72,7 @@ async def main():
         return web.FileResponse('./client/index.html')
     app.router.add_get('/', index_handler)
 
-    # Serve the other client files (app.js, style.css, crypto.js)
+    # Serve the client scripts and assets, including the bundled HTTP crypto fallback.
     async def static_handler(request):
         filename = request.match_info['filename']
         filepath = os.path.join('client', filename)
@@ -74,11 +86,11 @@ async def main():
     
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, '0.0.0.0', 8000)
+    site = web.TCPSite(runner, '0.0.0.0', 8000, ssl_context=ssl_context)
     await site.start()
     
-    print("Server running at http://0.0.0.0:8000")
-    print("Dashboard at http://0.0.0.0:8000/dashboard")
+    print(f"Server running at {local_url}")
+    print(f"Dashboard at {scheme}://{local_ip}:8000/dashboard")
     
     await asyncio.Event().wait()
 
