@@ -1,0 +1,16 @@
+{
+  "name": "networks-project-client-crypto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:crypto": "esbuild client/crypto-fallback-source.js --bundle --format=iife --global-name=ChatCryptoFallback --legal-comments=inline --outfile=client/crypto-fallback.js",
+    "test:crypto": "node --test tests/crypto-fallback.test.js"
+  },
+  "dependencies": {
+    "@noble/ciphers": "1.3.0",
+    "@noble/hashes": "1.7.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}
