@@ -16,10 +16,19 @@ const ChatCrypto = (() => {
     return Uint8Array.from(binary, (character) => character.charCodeAt(0));
   }
 
+  // Report whether this browser has secure randomness and either crypto implementation.
+  function isAvailable() {
+    return Boolean(
+      globalThis.crypto &&
+      globalThis.crypto.getRandomValues &&
+      (globalThis.crypto.subtle || globalThis.ChatCryptoFallback)
+    );
+  }
+
   // Derive a conversation-specific AES-GCM key from the shared passphrase and sorted participant names.
   async function keyFor(passphrase, users) {
     if (!globalThis.crypto || !crypto.subtle) {
-      throw new Error("Encryption requires HTTPS or a secure browser context.");
+      throw new Error("Web Crypto is unavailable in this browser context.");
     }
     if (typeof passphrase !== "string" || passphrase.length < 8) {
       throw new Error("Encryption passphrase must be at least 8 characters.");
@@ -47,6 +56,13 @@ const ChatCrypto = (() => {
 
   // Encrypt plain text with a random IV and return a Base64 string containing both the IV and ciphertext.
   async function encrypt(text, passphrase, users) {
+    if (!isAvailable()) {
+      throw new Error("This browser does not provide secure encryption randomness.");
+    }
+    if (!crypto.subtle) {
+      return toBase64(await globalThis.ChatCryptoFallback.encrypt(text, passphrase, users));
+    }
+
     const key = await keyFor(passphrase, users);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ciphertext = await crypto.subtle.encrypt(
@@ -67,6 +83,10 @@ const ChatCrypto = (() => {
       if (packed.length < 13) throw new Error("Invalid ciphertext");
       const iv = packed.slice(0, 12);
       const ciphertext = packed.slice(12);
+      if (!crypto.subtle) {
+        if (!isAvailable()) throw new Error("Encryption is unavailable.");
+        return await globalThis.ChatCryptoFallback.decrypt(packed, passphrase, users);
+      }
       const key = await keyFor(passphrase, users);
       const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
       return decoder.decode(plain);
@@ -76,5 +96,5 @@ const ChatCrypto = (() => {
   }
 
   // Export the encrypt and decrypt operations as the public ChatCrypto API.
-  return { encrypt, decrypt };
+  return { encrypt, decrypt, isAvailable };
 })();
