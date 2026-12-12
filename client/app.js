@@ -606,7 +606,9 @@
   });
   // Update encryption status styling and clear stale connection warnings.
   elements.encryptToggle.addEventListener("change", () => {
-    elements.encryptionStatus.textContent = elements.encryptToggle.checked ? "Encrypted" : "Unencrypted";
+    elements.encryptionStatus.textContent = elements.encryptToggle.checked
+      ? (globalThis.isSecureContext ? "Encrypted" : "Encrypted over HTTP")
+      : "Unencrypted";
     elements.encryptionStatus.classList.toggle("is-encrypted", elements.encryptToggle.checked);
     elements.offlineBanner.hidden = true;
   });
@@ -619,15 +621,17 @@
   });
 
   if (elements.encryptToggle.checked) {
-    elements.encryptionStatus.textContent = "Encrypted";
+    elements.encryptionStatus.textContent = globalThis.isSecureContext
+      ? "Encrypted"
+      : "Encrypted over HTTP";
     elements.encryptionStatus.classList.add("is-encrypted");
   }
 
-  if (!globalThis.crypto || !crypto.subtle) {
+  if (!ChatCrypto.isAvailable()) {
     elements.encryptToggle.checked = false;
     elements.encryptToggle.disabled = true;
     elements.encryptionPassphrase.disabled = true;
-    elements.encryptionStatus.textContent = "HTTPS required";
+    elements.encryptionStatus.textContent = "Encryption unavailable";
   }
 
   // Resolve and display the LAN URL as soon as the front-end initializes.
