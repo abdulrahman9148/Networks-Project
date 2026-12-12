@@ -32,7 +32,8 @@
     encryptToggle: document.querySelector("#encrypt-toggle"),
     encryptionPassphrase: document.querySelector("#encryption-passphrase"),
     messageInput: document.querySelector("#message-input"),
-    sendButton: document.querySelector("#send-button")
+    sendButton: document.querySelector("#send-button"),
+    connectUrl: document.querySelector("#connect-url")
   };
 
   // Shared in-memory application state for authentication, connections, contacts, and messages.
@@ -66,6 +67,25 @@
     elements.authNotice.textContent = message;
     elements.authNotice.className = `notice${isError ? " notice-error" : ""}`;
     elements.authNotice.hidden = false;
+  }
+
+  // Load the server's LAN address and show/clickable-link that exact URL for phone access.
+  async function loadLocalAddress() {
+    try {
+      const data = await fetch("/api/local-address").then((response) => {
+        if (!response.ok) throw new Error("Could not detect the local address.");
+        return response.json();
+      });
+      elements.connectUrl.textContent = data.url;
+      elements.connectUrl.href = data.url;
+      elements.connectUrl.hidden = false;
+      const qrImage = document.querySelector(".qr-container img");
+      if (qrImage) qrImage.src = `/connect_qr.png?v=${encodeURIComponent(data.url)}`;
+    } catch (error) {
+      elements.connectUrl.textContent = `${location.protocol}//${location.hostname}:8000/`;
+      elements.connectUrl.href = elements.connectUrl.textContent;
+      elements.connectUrl.hidden = false;
+    }
   }
 
   // Hide the authentication notice.
@@ -609,6 +629,9 @@
     elements.encryptionPassphrase.disabled = true;
     elements.encryptionStatus.textContent = "HTTPS required";
   }
+
+  // Resolve and display the LAN URL as soon as the front-end initializes.
+  loadLocalAddress();
 
   if (state.token && state.username) enterChat();
 })();
