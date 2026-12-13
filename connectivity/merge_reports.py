@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import matplotlib.pyplot as plt
 
+# Hamza Ayman Shehata, 64-16993, T-20
 
 def _load_json(path_str: str | None) -> dict | None:
     if not path_str:

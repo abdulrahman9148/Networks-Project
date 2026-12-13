@@ -1,5 +1,5 @@
 {
-  "target": "ws://localhost:8000/ws",
+  "target": "wss://localhost:8000/ws",
   "config": {
     "bots": 15,
     "messages_per_bot": 10,
@@ -14,8 +14,8 @@
     "messages_received": 150,
     "error_count": 0,
     "errors_sample": [],
-    "elapsed_sec": 1.2194,
-    "sent_per_sec": 123.02,
-    "received_per_sec": 123.02
+    "elapsed_sec": 1.1612,
+    "sent_per_sec": 129.18,
+    "received_per_sec": 129.18
   }
 }

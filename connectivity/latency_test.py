@@ -5,6 +5,8 @@ import math
 import time
 from pathlib import Path
 import aiohttp
+import aiohttp
+from ssl_helper import build_ssl_context
 
 # Hamza Ayman Shehata, 64-16993, T-20
 
@@ -66,14 +68,18 @@ async def run_latency_test(
     interval: float,
     timeout_sec: float,
     recv_timeout: float,
+    ca_file: str | None = None,
+    insecure: bool = False,
 ) -> dict:
     norm_path = path if path.startswith("/") else f"/{path}"
-    ws_url = f"ws://{host}:{port}{norm_path}"
+    ws_url = f"wss://{host}:{port}{norm_path}"
     rtts_ms: list[float] = []
     errors: list[str] = []
     client_timeout = aiohttp.ClientTimeout(total=timeout_sec)
+    ssl_ctx = build_ssl_context(ca_file=ca_file, insecure=insecure)
+    connector = aiohttp.TCPConnector(ssl=ssl_ctx)
 
-    async with aiohttp.ClientSession(timeout=client_timeout) as session:
+    async with aiohttp.ClientSession(connector=connector, timeout=client_timeout) as session:
         tasks = [
             asyncio.create_task(
                 measure_client_rtt(
@@ -121,6 +127,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--timeout", type=float, default=30.0, help="ClientSession total timeout (sec)")
     parser.add_argument("--recv-timeout", type=float, default=5.0, help="Per-message receive timeout (sec)")
     parser.add_argument("--out", default=None, help="Optional JSON output file path")
+    parser.add_argument("--ca", default=None, help="Path to server.pem certificate to trust")
+    parser.add_argument("--insecure", action="store_true", help="Disable TLS certificate verification")
     return parser.parse_args()
 
 
@@ -136,6 +144,8 @@ def main() -> None:
             interval=args.interval,
             timeout_sec=args.timeout,
             recv_timeout=args.recv_timeout,
+            ca_file=args.ca,
+            insecure=args.insecure,
         )
     )
     print(json.dumps(report, indent=2))

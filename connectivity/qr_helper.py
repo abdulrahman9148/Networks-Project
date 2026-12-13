@@ -21,13 +21,13 @@ if __name__ == "__main__":                                                  # ma
   # (python perf/qr_helper.py --ip 192.168.1.50 --port 9000 --path /chat) --> 
   # (["perf/qr_helper.py", "--ip", "192.168.1.50", "--port", "9000", "--path", "/chat"])
   
-  parser = argparse.ArgumentParser()                                        # creates an argument parser object
-  parser.add_argument("--ip", default=None, help="Override detected IP")    # defines an optional flag --ip. If someone runs python perf/qr_helper.py --help (or -h), argparse automatically prints the help message "Override detected IP".
-  parser.add_argument("--port", type=int, default=8080)                     # defines an optional flag --port and sets the default port number and variable type
-  parser.add_argument("--path", default="/")                                # defines an optional string flag --path and sets the default path to "/"
-  args = parser.parse_args()                                                # we run the parser to parse the command-line arguments and store them in the variable args
+  parser = argparse.ArgumentParser()                                        
+  parser.add_argument("--ip", default=None, help="Override detected IP")   
+  parser.add_argument("--port", type=int, default=8080)                    
+  parser.add_argument("--path", default="/")                              
+  args = parser.parse_args()                                                
 
-  ip = args.ip or get_local_ip()                                            # if the user provided an IP address via the --ip flag, we use that; otherwise, we call get_local_ip() to detect the local IP address automatically
-  path = args.path if args.path.startswith("/") else f"/{args.path}"        # safeguards the path to ensure it starts with a forward slash. If it doesn't, we prepend one to the path.
-  url = f"http://{ip}:{args.port}{path}"                                    # creates tthe actual url that will be used to generate the QR code through combining the necessary parameters.
-  make_qr(url)                                                              # calls the make_qr function to generate and save the qr code for the constructed URL
+  ip = args.ip or get_local_ip()                                           
+  path = args.path if args.path.startswith("/") else f"/{args.path}"        
+  url = f"http://{ip}:{args.port}{path}"                                    
+  make_qr(url)                                                              

@@ -1,7 +1,7 @@
 {
-  "target": "ws://localhost:8000/ws",
+  "target": "wss://localhost:8000/ws",
   "all_passed": true,
-  "elapsed_sec": 3.0085,
+  "elapsed_sec": 2.5396,
   "checks": [
     {
       "name": "delivery_and_duplicates",
@@ -23,12 +23,12 @@
       "details": {
         "post_reconnect_msg_received": true,
         "sent_ids": [
-          "reconn-pre-9e918045",
-          "reconn-post-985f99bc"
+          "reconn-pre-51753080",
+          "reconn-post-2d16445b"
         ],
         "received_ids": [
-          "reconn-post-985f99bc",
-          "reconn-pre-9e918045"
+          "reconn-post-2d16445b",
+          "reconn-pre-51753080"
         ],
         "events": []
       }

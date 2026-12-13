@@ -1,11 +1,16 @@
 import argparse
 import asyncio
+from email import parser
+from html import parser
 import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 import aiohttp
 import uuid
+from ssl_helper import build_ssl_context
+
+# Hamza Ayman Shehata, 64-16993, T-20
 
 @dataclass
 class LoadStats:
@@ -76,14 +81,19 @@ async def run_bot(session, ws_url, bot_id, messages, interval, recv_timeout, sta
     except Exception as exc:
         stats.errors.append(f"bot-{bot_id}: {type(exc).__name__}: {exc}")
 
-async def run_load_test(host, port, path, bots, messages, interval, timeout_sec, recv_timeout):
+async def run_load_test(
+    host, port, path, bots, messages, interval, timeout_sec, recv_timeout,
+    ca_file=None, insecure=False,
+):
     norm_path = path if path.startswith("/") else f"/{path}"
-    ws_url = f"ws://{host}:{port}{norm_path}"
+    ws_url = f"wss://{host}:{port}{norm_path}"
     stats = LoadStats()
     client_timeout = aiohttp.ClientTimeout(total=timeout_sec)
+    ssl_ctx = build_ssl_context(ca_file=ca_file, insecure=insecure)
+    connector = aiohttp.TCPConnector(ssl=ssl_ctx)
 
     start = time.perf_counter()
-    async with aiohttp.ClientSession(timeout=client_timeout) as session:
+    async with aiohttp.ClientSession(connector=connector, timeout=client_timeout) as session:
         # Register target user so server doesn't reject messages
         async with session.ws_connect(ws_url, heartbeat=15.0) as target_ws:
             await handshake(target_ws, "bot-target")
@@ -119,6 +129,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--timeout", type=float, default=30.0, help="ClientSession total timeout (sec)")
     parser.add_argument("--recv-timeout", type=float, default=5.0, help="Per-message receive timeout (sec)")
     parser.add_argument("--out", default=None, help="Optional JSON output file path")
+    parser.add_argument("--ca", default=None, help="Path to server.pem certificate to trust")
+    parser.add_argument("--insecure", action="store_true", help="Disable TLS certificate verification")
     return parser.parse_args()
 
 def main() -> None:
@@ -128,6 +140,7 @@ def main() -> None:
             host=args.host, port=args.port, path=args.path,
             bots=args.bots, messages=args.messages, interval=args.interval,
             timeout_sec=args.timeout, recv_timeout=args.recv_timeout,
+            ca_file=args.ca, insecure=args.insecure,
         )
     )
     print(json.dumps(report, indent=2))

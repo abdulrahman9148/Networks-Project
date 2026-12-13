@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+from email import parser
 import json
 import sys
 import time
@@ -8,6 +9,9 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 import aiohttp
+from ssl_helper import build_ssl_context
+
+# Hamza Ayman Shehata, 64-16993, T-20
 
 @dataclass
 class CheckResult:
@@ -249,18 +253,30 @@ async def test_killed_client_resilience(session, ws_url, survivors, messages_per
         "events": events,
     })
 
-async def run_rubric_suite(host, port, path, clients, messages, recv_timeout, session_timeout, allow_broadcast):
+async def run_rubric_suite(
+    host,
+    port,
+    path,
+    clients,
+    messages,
+    recv_timeout,
+    session_timeout,
+    allow_broadcast,
+    ca_file=None,
+    insecure=False,
+):
     norm_path = path if path.startswith("/") else f"/{path}"
-    ws_url = f"ws://{host}:{port}{norm_path}"
+    ws_url = f"wss://{host}:{port}{norm_path}"
     timeout = aiohttp.ClientTimeout(total=session_timeout)
+    ssl_ctx = build_ssl_context(ca_file=ca_file, insecure=insecure)
+    connector = aiohttp.TCPConnector(ssl=ssl_ctx)
     start = time.perf_counter()
     results: list[CheckResult] = []
 
-    async with aiohttp.ClientSession(timeout=timeout) as session:
+    async with aiohttp.ClientSession(connector=connector, timeout=timeout) as session:
         results.append(await test_delivery_and_duplicates(session, ws_url, clients, messages, recv_timeout, allow_broadcast))
         results.append(await test_reconnect(session, ws_url, recv_timeout))
         results.append(await test_killed_client_resilience(session, ws_url, max(2, clients), messages, recv_timeout))
-
     elapsed = round(time.perf_counter() - start, 4)
     all_passed = all(r.passed for r in results)
 
@@ -282,6 +298,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--timeout", type=float, default=30.0, help="Session total timeout (sec)")
     parser.add_argument("--allow-broadcast", action="store_true", help="Allow same msg_id across different connections")
     parser.add_argument("--out", default=None, help="Optional JSON report path")
+    parser.add_argument("--ca", default=None, help="Path to server.pem certificate to trust")
+    parser.add_argument("--insecure", action="store_true", help="Disable TLS certificate verification")
     return parser.parse_args()
 
 def main() -> None:
@@ -292,6 +310,7 @@ def main() -> None:
             clients=args.clients, messages=args.messages,
             recv_timeout=args.recv_timeout, session_timeout=args.timeout,
             allow_broadcast=args.allow_broadcast,
+            ca_file=args.ca, insecure=args.insecure,
         )
     )
     print(json.dumps(report, indent=2))

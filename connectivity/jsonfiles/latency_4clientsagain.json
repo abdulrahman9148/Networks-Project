@@ -1,5 +1,5 @@
 {
-  "target": "ws://localhost:8000/ws",
+  "target": "wss://localhost:8000/ws",
   "config": {
     "clients": 4,
     "samples_per_client": 25,
@@ -10,12 +10,12 @@
   "latency_ms": {
     "samples_recorded": 100,
     "error_count": 0,
-    "min_ms": 0.098,
-    "avg_ms": 0.699,
-    "p50_ms": 0.698,
-    "p95_ms": 1.058,
-    "p99_ms": 1.199,
-    "max_ms": 1.214,
+    "min_ms": 0.153,
+    "avg_ms": 0.973,
+    "p50_ms": 0.984,
+    "p95_ms": 1.367,
+    "p99_ms": 1.56,
+    "max_ms": 1.591,
     "errors_sample": []
   }
 }
