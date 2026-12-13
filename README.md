@@ -1,10 +1,33 @@
 # Networks-Project
 
 ## How to Run
-1. Install dependencies: `pip install -r requirements.txt`
-2. Start the server: `python run.py`
-3. Open the app on a phone: `http://<laptop-ip>:8000`
-4. Open the metrics dashboard: `http://<laptop-ip>:8000/dashboard`
+Run these in the project folder (Windows PowerShell). `YOUR-IP` is the IPv4 address shown by `ipconfig`.
+
+First time on a computer:
+
+```powershell
+python -m venv venv
+Set-ExecutionPolicy -Scope Process Bypass
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt trustme
+python -m trustme -i YOUR-IP localhost
+python run.py
+```
+
+After that:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\venv\Scripts\Activate.ps1
+python run.py
+```
+
+- Open the app on a phone (same network): `https://YOUR-IP:8000`, or scan the QR code on the page.
+- Open the metrics dashboard: `https://YOUR-IP:8000/dashboard`
+- The certificate is self-made, so the browser shows a warning. In Safari tap **Show Details**, then **visit this website**.
+- If your IP changes, run the `trustme` command again and restart the server.
+- If the phone cannot connect, allow inbound TCP port 8000 in Windows Firewall.
+- Never commit `server.key`.
 
 ## Message format (Person B)
 
